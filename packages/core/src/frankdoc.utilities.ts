@@ -1,13 +1,14 @@
-import { Attribute, ElementClass, ElementProperty, EnumValue, FFDocJson } from './frankdoc.types';
-
-export type InheritedParentElementProperties<T> = {
-  parentElementName: string;
-  properties: Record<string, T>;
-};
+import { Attribute, Child, ElementClass, ElementProperty, EnumValue, FFDocJson } from './frankdoc.types';
+import { ElementWithInfo } from './ff-doc-base';
 
 type InheritedPropertiesExtras = {
   enums: Record<string, EnumValue>;
   parentElements: string[];
+};
+
+export type InheritedParentElementProperties<T> = {
+  parentElementName: string;
+  properties: Record<string, T>;
 };
 
 export type InheritedProperties = {
@@ -17,6 +18,18 @@ export type InheritedProperties = {
 } & InheritedPropertiesExtras;
 
 export type ElementClassWithInheritedProperties = ElementClass & InheritedPropertiesExtras;
+
+export type ResolvedChild = Child & {
+  implementedBy: ElementWithInfo[] | null;
+};
+
+export function findElement(elements: Record<string, ElementWithInfo>, name: string): ElementWithInfo | null {
+  if (Object.keys(elements).length === 0) return null;
+  const element = elements[name] ?? Object.values(elements).find((element) => element.className === name);
+  if (element) return element;
+
+  return null;
+}
 
 function filterUsedEnums(attributes: Record<string, Attribute>, enums: FFDocJson['enums']): Record<string, EnumValue> {
   const filteredEnums: Record<string, EnumValue> = {};
@@ -117,4 +130,23 @@ export function flattenInheritedParentElementProperties<T>(
     flattenedProperties = { ...inheritedProperty.properties, ...flattenedProperties };
   }
   return flattenedProperties;
+}
+
+export function resolveInterfaceChildren(
+  child: Child,
+  types: FFDocJson['types'],
+  elements: Record<string, ElementWithInfo>,
+): ResolvedChild {
+  const implementedByClassNames = types[child.type ?? ''];
+  if (!implementedByClassNames) {
+    return { ...child, implementedBy: null };
+  }
+
+  const implementedBy = implementedByClassNames
+    .map((className) => findElement(elements, className))
+    .filter((element): element is ElementWithInfo => element !== null);
+  return {
+    ...child,
+    implementedBy,
+  };
 }

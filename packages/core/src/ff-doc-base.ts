@@ -1,10 +1,11 @@
-import { ElementInfo, FFDocJson } from './frankdoc.types';
+import { ElementClass, ElementInfo, FFDocJson } from './frankdoc.types';
 import { addInheritedPropertiesToElement, ElementClassWithInheritedProperties } from './frankdoc.utilities';
 
 export type Filters = Record<string, FilterLabels>;
 export type FilterLabels = Record<string, string[]>;
 export type Elements = Record<string, ElementDetails>;
 export type ElementDetails = ElementClassWithInheritedProperties & ElementInfo;
+export type ElementWithInfo = ElementClass & ElementInfo;
 
 export abstract class FFDocBase {
   protected getFiltersFromLabels(labels: FFDocJson['labels']): Filters {
