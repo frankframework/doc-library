@@ -1,6 +1,6 @@
 {
   "name": "@frankframework/doc-library-ng",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "A powerful and easy-to-use library, made for Angular, designed to extract and process information from the FF! Doc JSON.",
   "main": "",
   "author": "Vivy Booman",

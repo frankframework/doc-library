@@ -1,10 +1,10 @@
-import { ElementClass, ElementInfo } from './frankdoc.types';
+import { findElement } from './frankdoc.utilities';
+import { ElementWithInfo } from './ff-doc-base';
 
-export type ElementsWithInfo = ElementClass & ElementInfo;
 export type LinkData = {
   text: string;
   href?: string;
-  element?: ElementsWithInfo;
+  element?: ElementWithInfo;
 };
 type TransformedJavadocPart = string | LinkData;
 export type TransformedJavadoc = TransformedJavadocPart[];
@@ -16,7 +16,7 @@ export const linkRegex = /(?:{@link\s(.*?)})/g;
 
 export function transformAsHtml(
   javadoc: string,
-  elements: Record<string, ElementsWithInfo>,
+  elements: Record<string, ElementWithInfo>,
   hasCustomLinkTransform: boolean,
 ): TransformedJavadoc {
   let transformed = javadoc
@@ -35,7 +35,7 @@ export function transformAsHtml(
   return [transformed];
 }
 
-export function transformAsText(javadoc: string, elements: Record<string, ElementsWithInfo>): TransformedJavadoc {
+export function transformAsText(javadoc: string, elements: Record<string, ElementWithInfo>): TransformedJavadoc {
   const text = javadoc
     .replaceAll(markdownLinkRegex, '$1($2)')
     .replaceAll(tagsRegex, '')
@@ -57,7 +57,7 @@ export function defaultLinkTransformation(linkData: LinkData): string {
  * e.g. 'PipeLineSession pipeLineSession' for `{@link PipeLineSession pipeLineSession}`
  * @param elements
  */
-export function getLinkData(captureGroup: string, elements: Record<string, ElementsWithInfo>): LinkData {
+export function getLinkData(captureGroup: string, elements: Record<string, ElementWithInfo>): LinkData {
   const hashPosition = captureGroup.indexOf('#'),
     isMethod = hashPosition !== -1,
     elementString = isMethod ? captureGroup.split('#')[0] : captureGroup;
@@ -70,11 +70,14 @@ export function getLinkData(captureGroup: string, elements: Record<string, Eleme
   const name = parseLinkName(elementParts, isMethod, captureGroup);
 
   const element = findElement(elements, elementParts[0]);
-  if (!element) return { text: name };
+  if (!element) {
+    console.warn(`could not find element [${name}]`);
+    return { text: name };
+  }
   return { href: element.className, text: name, element };
 }
 
-function transformAsCustomHtml(javadoc: string, elements: Record<string, ElementsWithInfo>): TransformedJavadoc {
+function transformAsCustomHtml(javadoc: string, elements: Record<string, ElementWithInfo>): TransformedJavadoc {
   const transformedParts: TransformedJavadocPart[] = [];
   let lastIndex = 0;
   for (const match of javadoc.matchAll(linkRegex)) {
@@ -104,13 +107,4 @@ function parseLinkName(elementParts: string[], isMethod: boolean, captureGroup: 
     return methodNameOrLabel.includes(' ') ? method.split(' ')[1] : `${elementName}.${methodNameOrLabel}`;
   }
   return elementName;
-}
-
-function findElement(elements: Record<string, ElementsWithInfo>, name: string): ElementsWithInfo | null {
-  if (Object.keys(elements).length === 0) return null;
-  const element = elements[name] ?? Object.values(elements).find((element) => element.className === name);
-  if (element) return element;
-
-  console.warn(`could not find element [${name}]`);
-  return null;
 }
