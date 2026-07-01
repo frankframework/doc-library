@@ -1,9 +1,10 @@
 {
   "name": "@frankframework/doc-library-core",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "type": "module",
   "description": "A powerful and easy-to-use library, designed to extract and process information from the FF! Doc JSON.",
   "module": "dist/doc-library-core.js",
+  "main": "dist/doc-library-core.js",
   "types": "dist/public-api.d.ts",
   "files": [
     "dist"
