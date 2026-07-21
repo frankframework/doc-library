@@ -10,7 +10,6 @@ function javadocTransform(
   javadoc: string | undefined,
   elements: Record<string, ElementWithInfo> | null,
   asText = true,
-  // eslint-disable-next-line no-unused-vars
   linkTemplate?: (link: LinkData) => string,
 ): string {
   if (javadoc === '') javadoc = '-';
@@ -30,7 +29,6 @@ export function useJavadocTransform(
   javadoc: string | undefined,
   elements: Record<string, ElementWithInfo> | null,
   asText = false,
-  // eslint-disable-next-line no-unused-vars
   linkTemplate?: (link: LinkData) => string,
 ): InnerHTML {
   return useMemo(

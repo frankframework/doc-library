@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { JavadocTransformDirective } from './javadoc-transform.directive';
-import { Elements } from '../ff-doc-base';
+import { Elements } from '@frankframework/doc-library-core';
 
 @Component({
   template: `<span

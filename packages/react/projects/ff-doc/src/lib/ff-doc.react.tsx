@@ -1,4 +1,4 @@
-import React, { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import React, { createContext, type JSX, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { FFDoc } from '@frankframework/doc-library-core';
 import type { Elements, FFDocJson, Filters } from '@frankframework/doc-library-core';
 
@@ -13,15 +13,15 @@ type FFDocContextProvider = {
 
 const FFDocContext = createContext<FFDocContextProvider | null>(null);
 
-export function FFDocProvider({ children, jsonUrl }: { children: ReactNode, jsonUrl: string }) {
+export function FFDocProvider({ children, jsonUrl }: { children: ReactNode; jsonUrl: string }): JSX.Element {
   const [ffDocJson, setFfDocJson] = useState<FFDocJson | null>(null);
   const [elements, setElements] = useState<Elements | null>(null);
   const [filters, setFilters] = useState<Filters | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const ffDoc = new FFDoc();
 
-  const loadFrankDoc = () => {
+  const loadFrankDoc = useCallback(() => {
+    const ffDoc = new FFDoc();
     setIsLoading(true);
     setError(null);
 
@@ -38,15 +38,15 @@ export function FFDocProvider({ children, jsonUrl }: { children: ReactNode, json
       .finally(() => {
         setIsLoading(false);
       });
-  };
+  }, [jsonUrl]);
 
   useEffect(() => {
     loadFrankDoc();
-  }, []);
+  }, [loadFrankDoc]);
 
   return (
     <FFDocContext.Provider value={{ ffDoc: ffDocJson, elements, filters, isLoading, error, refetch: loadFrankDoc }}>
-      { children }
+      {children}
     </FFDocContext.Provider>
   );
 }

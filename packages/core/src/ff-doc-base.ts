@@ -23,8 +23,11 @@ export abstract class FFDocBase {
     for (const [elementName, element] of Object.entries(elements)) {
       for (const elementFilterGroup in element.labels) {
         const elementFilterLabel = element.labels[elementFilterGroup];
-        if (!filters[elementFilterGroup] || !filters[elementFilterGroup][elementFilterLabel]) continue;
-        filters[elementFilterGroup][elementFilterLabel].push(elementName);
+        if (
+          Object.hasOwn(filters, elementFilterGroup) &&
+          Object.hasOwn(filters[elementFilterGroup], elementFilterLabel)
+        )
+          filters[elementFilterGroup][elementFilterLabel].push(elementName);
       }
     }
     return filters;
@@ -33,7 +36,7 @@ export abstract class FFDocBase {
   protected getXMLElements(json: FFDocJson): Elements {
     const elements: Elements = {};
 
-    /* instead of looping over every xml element,
+    /* instead of looping over every XML element,
      * maybe parent elements already processed should be used as cache in order to reduce the number of loops
      */
     for (const [elementName, elementValue] of Object.entries(json.elementNames)) {

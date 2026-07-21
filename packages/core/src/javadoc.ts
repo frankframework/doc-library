@@ -9,7 +9,7 @@ export type LinkData = {
 type TransformedJavadocPart = string | LinkData;
 export type TransformedJavadoc = TransformedJavadocPart[];
 
-// eslint-disable-next-line sonarjs/slow-regex
+// eslint-disable-next-line sonarjs/super-linear-regex
 export const markdownLinkRegex = /\[([^\]]+)]\(([^)]+)\)/g; // old regex: /\[(.*?)\]\((.+?)\)/g
 export const tagsRegex = /<[^>]*>?/gm;
 export const linkRegex = /(?:{@link\s(.*?)})/g;
@@ -60,7 +60,7 @@ export function defaultLinkTransformation(linkData: LinkData): string {
 export function getLinkData(captureGroup: string, elements: Record<string, ElementWithInfo>): LinkData {
   const hashPosition = captureGroup.indexOf('#'),
     isMethod = hashPosition !== -1,
-    elementString = isMethod ? captureGroup.split('#')[0] : captureGroup;
+    elementString = isMethod ? captureGroup.split('#', 1)[0] : captureGroup;
 
   if (elementString === '') {
     return { text: getInternalMethodReference(captureGroup, hashPosition) };
@@ -102,9 +102,9 @@ function getInternalMethodReference(captureGroup: string, hashPosition: number):
 function parseLinkName(elementParts: string[], isMethod: boolean, captureGroup: string): string {
   const elementName = elementParts.at(-1)!; // element name/label
   if (isMethod) {
-    const method = captureGroup.split('#')[1],
+    const method = captureGroup.split('#', 2)[1],
       methodNameOrLabel = method.slice(method.indexOf(') ') + 1).trim();
-    return methodNameOrLabel.includes(' ') ? method.split(' ')[1] : `${elementName}.${methodNameOrLabel}`;
+    return methodNameOrLabel.includes(' ') ? method.split(' ', 2)[1] : `${elementName}.${methodNameOrLabel}`;
   }
   return elementName;
 }
