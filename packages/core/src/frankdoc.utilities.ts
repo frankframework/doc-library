@@ -75,6 +75,7 @@ export function getInheritedProperties(
   if (!element.parent) return initialInheritedProperties;
   const parentElement = elements[element.parent];
   if (!parentElement) return initialInheritedProperties;
+
   const inheritedProperties = getInheritedProperties(parentElement, elements, enums);
   inheritedProperties.parentElements.unshift(parentElement.name);
 
@@ -97,6 +98,9 @@ export function getInheritedProperties(
     }
     inheritedProperties.enums = { ...inheritedProperties.enums, ...filterUsedEnums(parentElement.attributes, enums) };
   }
+
+  if (parentElement.parameters)
+    inheritedProperties.parameters = { ...inheritedProperties.parameters, ...parentElement.parameters };
 
   if (parentElement.forwards)
     inheritedProperties.forwards = { ...inheritedProperties.forwards, ...parentElement.forwards };
