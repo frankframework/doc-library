@@ -1,6 +1,6 @@
 {
   "name": "@frankframework/doc-library-core",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "type": "module",
   "description": "A powerful and easy-to-use library, designed to extract and process information from the FF! Doc JSON.",
   "module": "dist/doc-library-core.js",
@@ -13,7 +13,9 @@
       "types": "./dist/public-api.d.ts"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "author": "Vivy Booman",
   "license": "Apache-2.0",
   "homepage": "https://frankframework.org",
@@ -22,13 +24,13 @@
     "url": "https://github.com/frankframework/doc-library.git",
     "directory": "packages/core"
   },
-  "packageManager": "pnpm@10.22.0",
+  "packageManager": "pnpm@11.15.1+sha512.81350b07e53c9538a02f1f2303b4290fa2d7be04e56e2a970c4cc4b417dc761de196edabd49d55c7dc9580db81007c44143e4e3d7e462b3000d23c255122d065",
   "scripts": {
     "build": "vite build"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.58.7",
-    "unplugin-dts": "1.0.0-beta.6",
-    "vite": "^7.3.3"
+    "@microsoft/api-extractor": "^7.58.12",
+    "unplugin-dts": "1.0.3",
+    "vite": "^8.1.5"
   }
 }

@@ -2,10 +2,10 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
     "paths": {
-      "@frankframework/doc-library-ng": [
-        "./dist/ff-doc"
-      ],
+      "@frankframework/doc-library-ng": ["./dist/ff-doc"]
     }
   },
   "angularCompilerOptions": {

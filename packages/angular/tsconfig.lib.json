@@ -5,9 +5,15 @@
     "outDir": "./out-tsc/lib",
     "declaration": true,
     "inlineSources": true,
-    "types": [],
+    "types": []
   },
   "angularCompilerOptions": {
-    "compilationMode": "partial"
+    "compilationMode": "partial",
+    "extendedDiagnostics": {
+      "checks": {
+        "nullishCoalescingNotNullable": "suppress",
+        "optionalChainNotNullable": "suppress"
+      }
+    }
   }
 }

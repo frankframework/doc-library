@@ -5,7 +5,7 @@ export type TemplateContext = { $implicit: string };
 export type LinkTemplateContext = { $implicit: LinkData };
 
 /**
- * Transforms javadoc text to html text, handles links as a different template.
+ * Transforms javadoc text to HTML text, handles links as a different template.
  * */
 @Directive({
   selector: '[fdJavadocTransform]',
@@ -29,7 +29,7 @@ export class JavadocTransformDirective implements OnChanges {
     this.viewContainerRef.clear();
 
     for (const part of javadocParts) {
-      if (this.fdJavadocTransformLink && typeof part === 'object') {
+      if (typeof part === 'object' && this.fdJavadocTransformLink) {
         this.viewContainerRef.createEmbeddedView<LinkTemplateContext>(this.fdJavadocTransformLink, {
           $implicit: part as LinkData,
         });

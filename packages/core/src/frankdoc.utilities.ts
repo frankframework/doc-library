@@ -14,6 +14,7 @@ export type InheritedParentElementProperties<T> = {
 export type InheritedProperties = {
   attributesRequired: InheritedParentElementProperties<Attribute>[];
   attributesOptional: InheritedParentElementProperties<Attribute>[];
+  parameters: Record<string, ElementProperty>;
   forwards: Record<string, ElementProperty>;
 } & InheritedPropertiesExtras;
 
@@ -34,10 +35,9 @@ export function findElement(elements: Record<string, ElementWithInfo>, name: str
 function filterUsedEnums(attributes: Record<string, Attribute>, enums: FFDocJson['enums']): Record<string, EnumValue> {
   const filteredEnums: Record<string, EnumValue> = {};
   for (const attribute of Object.values(attributes)) {
-    if (attribute.enum) {
-      const enumType = enums[attribute.enum];
-      if (enumType && !filteredEnums[attribute.enum]) filteredEnums[attribute.enum] = enumType;
-    }
+    if (!attribute.enum) continue;
+    const enumType = enums[attribute.enum];
+    if (enumType && !Object.hasOwn(filteredEnums, attribute.enum)) filteredEnums[attribute.enum] = enumType;
   }
   return filteredEnums;
 }
@@ -66,6 +66,7 @@ export function getInheritedProperties(
   const initialInheritedProperties: InheritedProperties = {
     attributesRequired: [],
     attributesOptional: [],
+    parameters: {},
     forwards: {},
     enums: {},
     parentElements: [],
@@ -74,6 +75,7 @@ export function getInheritedProperties(
   if (!element.parent) return initialInheritedProperties;
   const parentElement = elements[element.parent];
   if (!parentElement) return initialInheritedProperties;
+
   const inheritedProperties = getInheritedProperties(parentElement, elements, enums);
   inheritedProperties.parentElements.unshift(parentElement.name);
 
@@ -96,6 +98,9 @@ export function getInheritedProperties(
     }
     inheritedProperties.enums = { ...inheritedProperties.enums, ...filterUsedEnums(parentElement.attributes, enums) };
   }
+
+  if (parentElement.parameters)
+    inheritedProperties.parameters = { ...inheritedProperties.parameters, ...parentElement.parameters };
 
   if (parentElement.forwards)
     inheritedProperties.forwards = { ...inheritedProperties.forwards, ...parentElement.forwards };
